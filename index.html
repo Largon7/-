@@ -1,0 +1,859 @@
+
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manipulare, propagandă și știri false</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#08060e;
+  --purple:#54218a;
+  --pink:#a66bff;
+  --yellow:#f5d33d;
+  --white:#f5f0ff;
+  --soft:#c5b5dc;
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html,body {
+  width:100%;
+  height:100%;
+}
+
+body {
+  background:
+    radial-gradient(circle at 15% 20%,#30104b 0%,transparent 35%),
+    radial-gradient(circle at 85% 80%,#25103d 0%,transparent 35%),
+    linear-gradient(135deg,#08060e,#160c25,#10091c);
+  color:var(--white);
+  font-family:'Montserrat',sans-serif;
+  overflow:hidden;
+}
+
+body::before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.35;
+  background-image:
+    radial-gradient(2px 2px at 20% 30%,#fff,transparent),
+    radial-gradient(2px 2px at 70% 60%,#a66bff,transparent),
+    radial-gradient(1px 1px at 40% 80%,#fff,transparent),
+    radial-gradient(2px 2px at 90% 15%,#f5d33d,transparent),
+    radial-gradient(1px 1px at 10% 90%,#fff,transparent);
+  background-size:240px 240px;
+  z-index:0;
+}
+
+/* PROGRESS BAR */
+
+.progress {
+  position:fixed;
+  top:0;
+  left:0;
+  height:3px;
+  background:var(--yellow);
+  width:10%;
+  z-index:30;
+  transition:width .5s;
+  box-shadow:0 0 15px var(--yellow);
+}
+
+/* HEADER FIX */
+
+header {
+  position:fixed;
+  top:3px;
+  left:0;
+  width:100%;
+  height:78px;
+  padding:0 7%;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  z-index:25;
+
+  /* Главное исправление: непрозрачный фон */
+  background:#0b0713;
+
+  border-bottom:1px solid rgba(166,107,255,.22);
+  box-shadow:0 8px 25px rgba(0,0,0,.4);
+}
+
+.logo {
+  font-family:'Cormorant Garamond',serif;
+  font-size:23px;
+  color:var(--yellow);
+  letter-spacing:2px;
+}
+
+.counter {
+  font-size:12px;
+  letter-spacing:3px;
+  color:var(--soft);
+  white-space:nowrap;
+}
+
+/* SLIDES */
+
+.slides {
+  position:relative;
+  width:100%;
+  height:100%;
+  z-index:1;
+}
+
+.slide {
+  position:absolute;
+  inset:0;
+
+  /* Дополнительное пространство под шапкой */
+  padding:125px 10% 105px;
+
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+
+  opacity:0;
+  transform:translateX(45px);
+  pointer-events:none;
+  visibility:hidden;
+
+  transition:opacity .6s,transform .6s;
+
+  overflow-y:auto;
+  scrollbar-width:thin;
+  scrollbar-color:var(--purple) transparent;
+}
+
+.slide.active {
+  opacity:1;
+  transform:translateX(0);
+  pointer-events:auto;
+  visibility:visible;
+}
+
+.eyebrow {
+  color:var(--yellow);
+  font-size:11px;
+  letter-spacing:5px;
+  text-transform:uppercase;
+  margin-bottom:22px;
+}
+
+h1,h2,h3 {
+  font-family:'Cormorant Garamond',serif;
+}
+
+h1 {
+  font-size:clamp(42px,7vw,85px);
+  line-height:1.05;
+  max-width:950px;
+  margin-bottom:25px;
+}
+
+h2 {
+  font-size:clamp(34px,5vw,58px);
+  margin-bottom:28px;
+  line-height:1.1;
+}
+
+h3 {
+  color:var(--yellow);
+  font-size:25px;
+  margin-bottom:12px;
+}
+
+p {
+  color:var(--soft);
+  font-size:15px;
+  line-height:1.9;
+  max-width:900px;
+  margin-bottom:16px;
+}
+
+.highlight {
+  color:var(--yellow);
+}
+
+.subtitle {
+  font-size:17px;
+  max-width:650px;
+}
+
+.author {
+  margin-top:35px;
+  border-left:2px solid var(--yellow);
+  padding-left:18px;
+  color:var(--soft);
+  font-size:13px;
+  line-height:2;
+}
+
+/* CARDS */
+
+.cards {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:17px;
+  max-width:950px;
+  margin-top:12px;
+}
+
+.card {
+  background:linear-gradient(
+    135deg,
+    rgba(84,33,138,.24),
+    rgba(20,10,32,.6)
+  );
+  border:1px solid rgba(166,107,255,.23);
+  border-radius:14px;
+  padding:23px;
+  transition:.3s;
+}
+
+.card:hover {
+  border-color:var(--yellow);
+  transform:translateY(-4px);
+  box-shadow:0 0 25px rgba(166,107,255,.15);
+}
+
+.card p {
+  font-size:13px;
+  margin:0;
+}
+
+.number {
+  font-family:'Cormorant Garamond',serif;
+  color:var(--yellow);
+  font-size:35px;
+  margin-bottom:7px;
+}
+
+/* QUOTE */
+
+.quote {
+  border-left:3px solid var(--yellow);
+  padding:18px 25px;
+  margin:20px 0;
+  background:rgba(84,33,138,.15);
+  max-width:800px;
+}
+
+.quote p {
+  font-family:'Cormorant Garamond',serif;
+  font-size:24px;
+  color:var(--white);
+}
+
+/* TIMELINE */
+
+.timeline {
+  border-left:2px solid var(--pink);
+  margin:10px 0 10px 10px;
+  padding-left:25px;
+  max-width:850px;
+}
+
+.event {
+  position:relative;
+  margin-bottom:22px;
+}
+
+.event::before {
+  content:"";
+  position:absolute;
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--yellow);
+  left:-31px;
+  top:6px;
+  box-shadow:0 0 12px var(--yellow);
+}
+
+.event strong {
+  color:var(--yellow);
+  font-size:14px;
+}
+
+.event p {
+  font-size:13px;
+  margin:5px 0 0;
+}
+
+/* STEPS */
+
+.steps {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+  max-width:950px;
+}
+
+.step {
+  display:flex;
+  align-items:center;
+  gap:15px;
+  padding:17px;
+  background:rgba(84,33,138,.18);
+  border-radius:12px;
+  border:1px solid rgba(166,107,255,.2);
+}
+
+.step span {
+  color:var(--yellow);
+  font-family:'Cormorant Garamond',serif;
+  font-size:30px;
+}
+
+.step p {
+  margin:0;
+  font-size:13px;
+}
+
+/* SOURCES */
+
+.sources {
+  max-width:850px;
+}
+
+.sources a {
+  color:var(--yellow);
+  text-decoration:none;
+  overflow-wrap:anywhere;
+}
+
+.sources li {
+  color:var(--soft);
+  margin-bottom:13px;
+  line-height:1.7;
+  font-size:13px;
+}
+
+/* NAVIGATION */
+
+.controls {
+  position:fixed;
+  bottom:28px;
+  left:0;
+  width:100%;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:25px;
+  z-index:20;
+}
+
+.nav {
+  border:1px solid rgba(245,211,61,.55);
+  background:rgba(84,33,138,.25);
+  color:var(--yellow);
+  padding:12px 24px;
+  border-radius:30px;
+  cursor:pointer;
+  font-family:'Montserrat',sans-serif;
+  letter-spacing:1px;
+  transition:.3s;
+}
+
+.nav:hover {
+  background:var(--purple);
+  box-shadow:0 0 20px rgba(166,107,255,.3);
+}
+
+.nav:disabled {
+  opacity:.25;
+  cursor:not-allowed;
+}
+
+.dots {
+  display:flex;
+  gap:8px;
+}
+
+.dot {
+  width:7px;
+  height:7px;
+  background:#60447c;
+  border-radius:50%;
+  cursor:pointer;
+  transition:.3s;
+}
+
+.dot.active {
+  background:var(--yellow);
+  box-shadow:0 0 10px var(--yellow);
+  transform:scale(1.4);
+}
+
+/* MOBILE */
+
+@media(max-width:650px) {
+
+  header {
+    height:72px;
+    padding:0 6%;
+  }
+
+  .logo {
+    font-size:18px;
+    letter-spacing:1px;
+  }
+
+  .counter {
+    font-size:11px;
+    letter-spacing:2px;
+  }
+
+  .slide {
+    padding:105px 7% 100px;
+    justify-content:flex-start;
+  }
+
+  .slide.active:first-child {
+    justify-content:center;
+  }
+
+  .cards,
+  .steps {
+    grid-template-columns:1fr;
+  }
+
+  p {
+    font-size:13px;
+    line-height:1.8;
+  }
+
+  .card {
+    padding:17px;
+  }
+
+  .quote p {
+    font-size:21px;
+  }
+
+  .controls {
+    bottom:18px;
+    gap:13px;
+  }
+
+  .nav {
+    padding:10px 17px;
+    font-size:11px;
+  }
+
+  .dots {
+    gap:6px;
+  }
+
+  .dot {
+    width:6px;
+    height:6px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="progress" id="progress"></div>
+
+<header>
+  <div class="logo">ISTORIA · CONTEMPORANĂ</div>
+  <div class="counter" id="counter">01 / 10</div>
+</header>
+
+<main class="slides">
+
+<!-- SLIDE 1 -->
+<section class="slide active">
+  <div class="eyebrow">PROIECT DE ISTORIE · 2026</div>
+  <h1>Manipulare,<br><span class="highlight">propagandă</span> și<br>știri false în lumea contemporană</h1>
+  <p class="subtitle">
+    Adevărul, informația și influența asupra societății în era digitală.
+  </p>
+  <div class="author">
+    Realizat de: <span class="highlight">Ruziev Rustam</span><br>
+    Elev în clasa a IX-a A<br>
+    Disciplina: Istorie
+  </div>
+</section>
+
+<!-- SLIDE 2 -->
+<section class="slide">
+  <div class="eyebrow">01 · CONCEPTE FUNDAMENTALE</div>
+  <h2>Ce este <span class="highlight">manipularea?</span></h2>
+  <p>
+    Manipularea reprezintă influențarea unei persoane sau a unui grup
+    prin prezentarea selectivă ori denaturată a informațiilor, cu scopul
+    de a determina anumite opinii, atitudini sau comportamente.
+  </p>
+  <div class="cards">
+    <div class="card">
+      <div class="number">01</div>
+      <h3>Influențarea</h3>
+      <p>Se încearcă schimbarea modului în care oamenii gândesc și interpretează realitatea.</p>
+    </div>
+    <div class="card">
+      <div class="number">02</div>
+      <h3>Ascunderea adevărului</h3>
+      <p>Unele informații sunt omise sau prezentate într-un mod înșelător.</p>
+    </div>
+    <div class="card">
+      <div class="number">03</div>
+      <h3>Emoțiile</h3>
+      <p>Frica, furia și nesiguranța pot fi folosite pentru a influența deciziile.</p>
+    </div>
+    <div class="card">
+      <div class="number">04</div>
+      <h3>Controlul opiniilor</h3>
+      <p>Manipularea poate influența atitudinile oamenilor față de anumite evenimente.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 3 -->
+<section class="slide">
+  <div class="eyebrow">02 · INFLUENȚA ASUPRA SOCIETĂȚII</div>
+  <h2>Ce este <span class="highlight">propaganda?</span></h2>
+  <p>
+    Propaganda este o formă de comunicare organizată, utilizată pentru
+    a răspândi anumite idei, convingeri sau mesaje și pentru a influența
+    opinia publică.
+  </p>
+  <div class="quote">
+    <p>„Informația poate deveni un instrument puternic de influențare a societății.”</p>
+  </div>
+  <div class="cards">
+    <div class="card">
+      <h3>Propagandă politică</h3>
+      <p>Promovează anumite partide, ideologii sau lideri politici.</p>
+    </div>
+    <div class="card">
+      <h3>Propagandă militară</h3>
+      <p>Este utilizată în timpul conflictelor pentru a influența populația și moralul acesteia.</p>
+    </div>
+    <div class="card">
+      <h3>Propagandă socială</h3>
+      <p>Încearcă să schimbe comportamentele și atitudinile oamenilor.</p>
+    </div>
+    <div class="card">
+      <h3>Propagandă economică</h3>
+      <p>Poate promova anumite interese economice și comerciale.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 4 -->
+<section class="slide">
+  <div class="eyebrow">03 · INFORMAȚIA ÎN ERA DIGITALĂ</div>
+  <h2>Ce sunt <span class="highlight">știrile false?</span></h2>
+  <p>
+    Știrile false (Fake News) sunt informații false sau înșelătoare,
+    prezentate sub forma unor știri reale, pentru a induce publicul
+    în eroare.
+  </p>
+  <div class="cards">
+    <div class="card">
+      <h3>Informații inventate</h3>
+      <p>Evenimente sau declarații care nu au avut loc niciodată.</p>
+    </div>
+    <div class="card">
+      <h3>Imagini scoase din context</h3>
+      <p>Fotografii reale folosite pentru a prezenta o situație diferită de cea adevărată.</p>
+    </div>
+    <div class="card">
+      <h3>Titluri înșelătoare</h3>
+      <p>Titluri exagerate care încearcă să atragă atenția și să provoace reacții.</p>
+    </div>
+    <div class="card">
+      <h3>Informații modificate</h3>
+      <p>Mesaje reale care sunt schimbate pentru a transmite un sens fals.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5 -->
+<section class="slide">
+  <div class="eyebrow">04 · TEHNICI DE INFLUENȚARE</div>
+  <h2>Metode de <span class="highlight">manipulare</span></h2>
+  <p>
+    Manipularea poate utiliza diferite tehnici pentru a atrage atenția,
+    a crea emoții și a influența modul în care oamenii înțeleg informațiile.
+  </p>
+  <div class="cards">
+    <div class="card">
+      <h3>Apelul la frică</h3>
+      <p>Prezentarea unor pericole exagerate pentru a provoca teamă.</p>
+    </div>
+    <div class="card">
+      <h3>Repetarea mesajelor</h3>
+      <p>Repetarea aceleiași idei pentru a o face să pară familiară și credibilă.</p>
+    </div>
+    <div class="card">
+      <h3>Generalizarea</h3>
+      <p>Formarea unor concluzii generale pe baza unor exemple izolate.</p>
+    </div>
+    <div class="card">
+      <h3>Manipularea emoțională</h3>
+      <p>Folosirea sentimentelor pentru a influența judecata oamenilor.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6 -->
+<section class="slide">
+  <div class="eyebrow">05 · PERSPECTIVĂ ISTORICĂ</div>
+  <h2>Propaganda de-a lungul <span class="highlight">istoriei</span></h2>
+  <p>
+    Propaganda nu este un fenomen nou. De-a lungul istoriei, conducătorii
+    și diferite instituții au folosit comunicarea pentru a influența
+    populația.
+  </p>
+  <div class="timeline">
+    <div class="event">
+      <strong>Antichitate</strong>
+      <p>Conducătorii foloseau monumente, inscripții și simboluri pentru a-și demonstra puterea.</p>
+    </div>
+    <div class="event">
+      <strong>Primul Război Mondial (1914–1918)</strong>
+      <p>Afișele, ziarele și mesajele publice au fost folosite pentru mobilizarea populației.</p>
+    </div>
+    <div class="event">
+      <strong>Al Doilea Război Mondial (1939–1945)</strong>
+      <p>Propaganda a fost utilizată pe scară largă de regimurile totalitare pentru a controla informația și opinia publică.</p>
+    </div>
+    <div class="event">
+      <strong>Perioada Războiului Rece (1947–1991)</strong>
+      <p>Statele au folosit radioul, presa și televiziunea pentru promovarea propriilor ideologii.</p>
+    </div>
+    <div class="event">
+      <strong>Secolul XXI</strong>
+      <p>Internetul și rețelele sociale au accelerat răspândirea informațiilor și a dezinformării.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7 -->
+<section class="slide">
+  <div class="eyebrow">06 · LUMEA DIGITALĂ</div>
+  <h2>Rețelele sociale și <span class="highlight">dezinformarea</span></h2>
+  <p>
+    În prezent, rețelele sociale reprezintă una dintre principalele surse
+    de informare pentru milioane de oameni. Totuși, informațiile false
+    pot circula foarte repede prin intermediul acestora.
+  </p>
+  <div class="cards">
+    <div class="card">
+      <h3>Viteza răspândirii</h3>
+      <p>O informație poate ajunge la foarte mulți utilizatori într-un timp scurt.</p>
+    </div>
+    <div class="card">
+      <h3>Anonimatul</h3>
+      <p>Unele persoane distribuie informații false folosind conturi anonime.</p>
+    </div>
+    <div class="card">
+      <h3>Inteligența artificială</h3>
+      <p>Imaginile, videoclipurile și vocile create artificial pot fi utilizate pentru a induce oamenii în eroare.</p>
+    </div>
+    <div class="card">
+      <h3>Algoritmii</h3>
+      <p>Platformele pot recomanda conținut asemănător cu cel urmărit anterior de utilizatori.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8 -->
+<section class="slide">
+  <div class="eyebrow">07 · IMPACTUL ASUPRA OAMENILOR</div>
+  <h2>Consecințele asupra <span class="highlight">societății</span></h2>
+  <p>
+    Manipularea și dezinformarea pot avea efecte negative asupra
+    indivizilor, comunităților și instituțiilor democratice.
+  </p>
+  <div class="cards">
+    <div class="card">
+      <h3>Pierderea încrederii</h3>
+      <p>Oamenii pot începe să nu mai aibă încredere în presă și instituții.</p>
+    </div>
+    <div class="card">
+      <h3>Conflicte sociale</h3>
+      <p>Informațiile false pot provoca neînțelegeri și tensiuni între oameni.</p>
+    </div>
+    <div class="card">
+      <h3>Decizii greșite</h3>
+      <p>Persoanele pot lua decizii pe baza unor informații incorecte.</p>
+    </div>
+    <div class="card">
+      <h3>Divizarea societății</h3>
+      <p>Dezinformarea poate accentua diferențele și polarizarea dintre grupuri.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 9 -->
+<section class="slide">
+  <div class="eyebrow">08 · EDUCAȚIE MEDIA</div>
+  <h2>Cum recunoaștem <span class="highlight">știrile false?</span></h2>
+  <p>
+    Pentru a evita dezinformarea, trebuie să analizăm critic informațiile
+    și să verificăm sursele înainte de a distribui un mesaj.
+  </p>
+  <div class="steps">
+    <div class="step">
+      <span>01</span>
+      <p>Verifică cine a publicat informația.</p>
+    </div>
+    <div class="step">
+      <span>02</span>
+      <p>Caută aceeași știre în mai multe surse independente.</p>
+    </div>
+    <div class="step">
+      <span>03</span>
+      <p>Verifică data publicării și contextul.</p>
+    </div>
+    <div class="step">
+      <span>04</span>
+      <p>Nu te baza doar pe titluri senzaționale.</p>
+    </div>
+    <div class="step">
+      <span>05</span>
+      <p>Analizează fotografiile și videoclipurile.</p>
+    </div>
+    <div class="step">
+      <span>06</span>
+      <p>Nu distribui informații pe care nu le-ai verificat.</p>
+    </div>
+  </div>
+  <div class="quote">
+    <p>Gândește critic. Verifică informația. Alege adevărul.</p>
+  </div>
+</section>
+
+<!-- SLIDE 10 -->
+<section class="slide">
+  <div class="eyebrow">09 · CONCLUZIE</div>
+  <h2>Puterea <span class="highlight">adevărului</span></h2>
+  <p>
+    Manipularea, propaganda și știrile false reprezintă provocări importante
+    ale lumii contemporane. Ele pot influența opiniile, comportamentul și
+    relațiile dintre oameni.
+  </p>
+  <p>
+    Într-o societate în care informația circulă foarte repede, educația
+    media și gândirea critică sunt esențiale. Fiecare persoană trebuie
+    să învețe să analizeze, să compare și să verifice informațiile.
+  </p>
+  <div class="quote">
+    <p>„Nu orice informație este adevăr, iar nu orice adevăr este prezentat complet.”</p>
+  </div>
+  <h3>Bibliografie și surse</h3>
+  <ul class="sources">
+    <li>UNESCO – Media and Information Literacy:
+      <a href="https://www.unesco.org/en/media-information-literacy" target="_blank">unesco.org</a>
+    </li>
+    <li>European Commission – Tackling online disinformation:
+      <a href="https://digital-strategy.ec.europa.eu/en/policies/online-disinformation" target="_blank">digital-strategy.ec.europa.eu</a>
+    </li>
+    <li>Encyclopaedia Britannica – Propaganda:
+      <a href="https://www.britannica.com/topic/propaganda" target="_blank">britannica.com</a>
+    </li>
+    <li>Comisia Europeană – Combaterea dezinformării:
+      <a href="https://commission.europa.eu/" target="_blank">commission.europa.eu</a>
+    </li>
+  </ul>
+  <p class="highlight" style="margin-top:20px;font-family:'Cormorant Garamond';font-size:28px;">
+    Vă mulțumesc pentru atenție!
+  </p>
+</section>
+
+</main>
+
+<div class="controls">
+  <button class="nav" id="prev" onclick="changeSlide(-1)">← ÎNAPOI</button>
+  <div class="dots" id="dots"></div>
+  <button class="nav" id="next" onclick="changeSlide(1)">ÎNAINTE →</button>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const dotsContainer = document.getElementById('dots');
+const counter = document.getElementById('counter');
+const progress = document.getElementById('progress');
+const prev = document.getElementById('prev');
+const next = document.getElementById('next');
+
+let current = 0;
+
+slides.forEach((slide,index) => {
+  const dot = document.createElement('div');
+  dot.className = 'dot';
+  dot.onclick = () => showSlide(index);
+  dotsContainer.appendChild(dot);
+});
+
+const dots = document.querySelectorAll('.dot');
+
+function showSlide(index) {
+  current = Math.max(0,Math.min(index,slides.length-1));
+
+  slides.forEach((slide,i) => {
+    slide.classList.toggle('active',i === current);
+  });
+
+  dots.forEach((dot,i) => {
+    dot.classList.toggle('active',i === current);
+  });
+
+  counter.textContent =
+    String(current+1).padStart(2,'0') +
+    ' / ' +
+    String(slides.length).padStart(2,'0');
+
+  progress.style.width =
+    ((current+1)/slides.length*100)+'%';
+
+  prev.disabled = current === 0;
+  next.disabled = current === slides.length-1;
+}
+
+function changeSlide(direction) {
+  showSlide(current+direction);
+}
+
+document.addEventListener('keydown',e => {
+  if(e.key === 'ArrowRight') changeSlide(1);
+  if(e.key === 'ArrowLeft') changeSlide(-1);
+});
+
+let touchStart = 0;
+
+document.addEventListener('touchstart',e => {
+  touchStart = e.changedTouches[0].screenX;
+},{passive:true});
+
+document.addEventListener('touchend',e => {
+  const touchEnd = e.changedTouches[0].screenX;
+  const difference = touchEnd-touchStart;
+
+  if(Math.abs(difference)>80) {
+    changeSlide(difference<0 ? 1 : -1);
+  }
+},{passive:true});
+
+showSlide(0);
+</script>
+
+</body>
+</html>
